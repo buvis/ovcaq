@@ -132,6 +132,7 @@ OV 00059 completed (therefore 00058,00062,00063); compatible installed controlle
 - **Error case**: no_duplicate_active_job → crash recovery cannot launch a second live owner.
 - **Error case**: agoge_hold_kept_after_interrupted_run → a killed final QA leaves the `running` entry and the hold stays.
 - **Edge case**: agoge_hold_independent_of_agoge_version → an agoge without the integrity sidecar (or an older one) that tags the repo still keeps the hold.
+- **Edge case**: drain_headline_names_stalled_prds → a batch whose last PRD stalled at the rework cap closes with a headline that names each stalled PRD and its hold stubs next to the completed count. Source 0.10.0 printed only "Backlog drained. 33 PRDs completed." after agent-skills PRD 00050 stalled (batch 202610271200, 2026-12-06).
 
 ## Risks
 
