@@ -24,8 +24,9 @@ DIRECT: dict[str, tuple[str, ...]] = {
     "59": ("58", "63"),
     "60": ("59",),
     "61": ("60",),
-    "64": ("58",),
+    "64": ("58", "61"),
     "65": ("60", "61", "64"),
+    "69": ("59",),
 }
 # Full predecessor closure, so tests hold whether the tool checks direct
 # dependencies only or walks the graph transitively.
@@ -34,8 +35,9 @@ CLOSURE: dict[str, tuple[str, ...]] = {
     "59": ("57", "62", "58", "63"),
     "60": ("57", "62", "58", "63", "59"),
     "61": ("57", "62", "58", "63", "59", "60"),
-    "64": ("57", "62", "58"),
+    "64": ("57", "62", "58", "63", "59", "60", "61"),
     "65": ("57", "62", "58", "63", "59", "60", "61", "64"),
+    "69": ("57", "62", "58", "63", "59"),
 }
 # table, path key, every evidence token the gate requires
 GATES: dict[str, tuple[str, str, tuple[str, ...]]] = {
