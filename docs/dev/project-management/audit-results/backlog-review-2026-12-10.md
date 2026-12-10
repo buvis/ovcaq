@@ -1,6 +1,6 @@
 # Backlog review - ovcaq - 2026-12-10
 
-Verdict: NO-GO (0 Blocking open)
+Verdict: NO-GO (2 Blocking open, both in 00069 and both need the author: Q1 Gemini CLI route, Q2 Gemini default prompt)
 
 Mode: report-only (steps 1-7). No PRD was edited, moved or committed. Target: `docs/dev/project-management/prds/backlog/` (6 PRDs: 00058-00061, 00064, 00065). `wip/` is empty. `hold/` holds 48 parked PRDs. Law: `~/.agents/skills/create-prd/SKILL.md` and `assets/` as read today. Budget and tier rules: autopilot plugin 0.10.0 `plan-tasks/SKILL.md`.
 
@@ -17,11 +17,11 @@ Mechanical gates, measured 2026-12-10:
 |---|-----|----------|-------|------------|------------|---------|
 | 00058 | Workflow authority extraction | standard | 135 | workflow_client, cli, workflow_cli, supervisor_cli, runtime, tui, state + workflow (retired), docs | 00057, 00062 (done); `[workflow]` controller artifact + contract bundle (eligibility) | READY |
 | 00059 | Mixed-driver job placement and isolation | standard | 124 | runtime, config, drivers (edge), docs | 00058, 00063 (eligibility) | READY |
-| 00060 | Headless supervision and controller reconciliation | standard | 155 | runtime (supervisor, session, decision, reconciliation, execution_store, registry, agoge_hold), supervisor_cli, docs | 00059 (eligibility); AP 00014 guard, AP 00016 handoff (stated) | READY |
+| 00060 | Headless supervision and controller reconciliation | standard | 156 | runtime (supervisor, session, decision, reconciliation, execution_store, registry, agoge_hold), supervisor_cli, docs | 00059 (eligibility); AP 00014 guard, AP 00016 handoff (stated) | READY |
 | 00061 | Waves and worktree collaboration | standard | 121 | runtime (waves, worktrees, wave_recovery, wave_observation), docs | 00060; `[autopilot].plugin_artifact` with AP00017 (eligibility) | READY |
 | 00064 | Public operations API | standard | 130 | operations (new), operations_cli, cli, tui, runtime (wave_observation), contracts, tools, docs | 00058, 00061 (eligibility) | READY |
 | 00065 | Headless distribution and TUI removal | standard | 132 | pyproject, uv.lock, tui (removed), cli, supervisor_cli, packaging tests, docs | 00060, 00061, 00064; `[operator].client_artifact` with Tower00003 (eligibility) | READY |
-| 00069 | Gemini driver adapter (split from 00059 on 2026-12-10) | standard | 129 | drivers (new Gemini adapter, edge), config, runtime (job_router), test fixtures, docs | 00059; gemini on PATH (eligibility) | NEW, not reviewed |
+| 00069 | Gemini driver adapter (split from 00059 on 2026-12-10) | standard | 128 | drivers (new Gemini adapter, edge), runtime (job_router), test fixtures, docs | 00059; gemini on PATH (eligibility) | FIX (2 Blocking need the author: Q1, Q2) |
 
 Eligibility DAG in `tools/autopilot-prerequisites` agrees with every PRD's Foundation Layer text. Every stated cross-PRD dependency points at a lower number.
 
@@ -55,6 +55,50 @@ Eligibility DAG in `tools/autopilot-prerequisites` agrees with every PRD's Found
 - [00065] `ui_crash_survival → killing Tower leaves supervisor alive`: is "Tower" a fake operations-API client subprocess in this repo's tests, or the installed Tower? The eligibility artifact is an evidence file, not an executable.
 - [00060] Who owns the archived batch state and the drain headline after 00058: OVCAQ's supervisor or the controller?
 
+### 00069 (reviewed 2026-12-10)
+
+Lenses A-H on `00069-gemini-driver-adapter-v1.md` (standard template, 128 lines after the fixes, 4 task lines); lens E against 00058-00065. Template walk, `#### Feature:` names, `Acceptance:` on every task line and the frontmatter keys pass lens A. Gates in this pass:
+
+- `ground_prd.py` over `backlog/`: 0 blocking, 0 unverified; 00069 has 7 `ok` symbol rows after the fixes.
+- `check_links.py`: 1376 rows repo-wide, 1 under `backlog/` (00060 line 41, the known URL false positive; R1's frontmatter line moved it from line 40), none in 00069.
+- `python3 tools/autopilot-prerequisites --prd 00069` from the repo root: exit 1, `{"ready": false, "prd": "00069", "missing": ["PRD 00059 is not in docs/dev/project-management/prds/done"]}`. Second eligibility clause in this shell: `command -v gemini` exit 1, `mise which gemini` "not a mise bin"; `mise which copilot` resolves.
+
+Blocking, fixed in 00069:
+
+- B1 [C Coherence, B Executability] Quote: "register it in `build_driver` (src/ovcaq/drivers/edge.py) and src/ovcaq/config.py" in the same task as "`FORBIDDEN_IMPORT_MARKERS` in tests/drivers/test_neutrality.py includes gemini"; task 2 "Route the Claude-free Codex + Gemini profile through src/ovcaq/runtime/job_router.py". `FORBIDDEN_SOURCE_MARKERS` includes the import markers, and `shared_modules()` scans `src/ovcaq/*.py` (config.py) and `src/ovcaq/runtime/` (job_router.py). config.py names no provider today (`rg -c -i "claude|codex"`: 0; control edge.py: 8), and `agent_settings` already reads any `[agents.<name>]` table. A Gemini entry in config.py or a Gemini profile in job_router.py fails the task's own acceptance. Fails as: rework thrash. Fix: task 1 registers in `build_driver` only and keeps config.py unchanged; the Feature and task 2 say the profile is configured role routes and job_router.py names no provider; config.py left the Repository Structure tree.
+- B2 [B Executability, D Grounding] Quote: "Check the installed version against tests/fixtures/gemini/v1/cli-version.txt and report a mismatch." The wheel ships only `src/ovcaq` (`pyproject.toml`: `packages = ["src/ovcaq"]`), so runtime code cannot read a test fixture, and "report" reads as warn-and-launch or refuse. No task acceptance tested it. Precedent: `CodexDriver.probe` compares a pinned constant and returns unhealthy before the authentication check; docs/driver-protocol.md says unhealthy version evidence rejects the launch; the PRD's own Risks say "instead of decoding blind". Fails as: wrong-TDD lock-in. Fix: the Feature pins a constant that holds the first line of cli-version.txt, an unhealthy `DriverHealth` that names both versions before authentication, and no runtime read of tests/fixtures; task 1 acceptance adds gemini_version_mismatch_unhealthy.
+
+Blocking, open (the author decides; text left as written):
+
+- B3 [D Grounding, E Collisions, H Goal alignment] Quote: "the gemini executable on PATH (eligibility)", `eligibility: ... && command -v gemini`, "Record the output of `gemini --version`". The done AP 00014 host adapter routes Gemini through the GitHub Copilot CLI: agent-plugins `plugins/autopilot/scripts/gemini.py` says "The native Gemini CLI is discontinued; Gemini models run via `copilot --model`", pins `COPILOT_MODEL = "gemini-4-neon"` ("never `auto`, which may pick another vendor") and reads the session from `COPILOT_AGENT_SESSION_ID`; the plugin CHANGELOG records the switch (commit dd2794a, 2026-11-28). This machine has `copilot`, not `gemini`. Fails as: goal reversal (OVCAQ would build the native route the plugin dropped, while AP 00017 binds its receipts to the plugin's Gemini host identity), and on this machine the eligibility gate never passes, so the PRD never runs. The answer also settles `default_tiers`: native gemini can use Codex's reserved `default` literal and omit `-m` (agent-plugins `skills/work/references/gemini-integration.md`: "With no `-m`, the CLI uses its default model"); Copilot must pin a Gemini model. See Q1.
+- B4 [B Executability] `AgentDriver` requires `default_prompt(phase)`, and `test_exact_launch_and_default_prompt` in tests/drivers/test_conformance.py asserts it for every adapter; task 1 adds Gemini to that suite. docs/driver-protocol.md: the native prompt invokes the external skill `run-autopilot`, and "A different installed name requires an explicit verified phase prompt override". No Autopilot install for Gemini or Copilot is recorded; the plugin's Gemini adapter puts the whole job request in `-p`. Fails as: wrong-TDD lock-in (the test author invents a skill invocation). See Q2.
+
+Non-blocking:
+
+- N1 [D Grounding] Quote: "document the Gemini driver in docs/operations.md". Provider contracts live in docs/driver-protocol.md ("## Codex exec contract"); docs/operations.md names no provider and points to the driver protocol reference. Fixed: the Phase 2 task and the tree name docs/driver-protocol.md.
+- N2 [C Coherence] Quote: "Launch with stdin closed". `OwnedProcess.spawn` in src/ovcaq/runtime/process.py already starts every agent with stdin from `/dev/null`, and `LaunchSpec` has no stdin field. Fixed: the Feature says the shared runner does it, so nobody widens `LaunchSpec`.
+- N3 [F Sizing] 4 task lines for a full provider adapter; the Codex adapter (done 00009) had 17 task lines and its per-task reviews reach task 30. `check-plan` stalls a loop-mode plan of 13 or more tasks here (over 8 planned at more than 3.0x). Fix after Q1: split Phase 1 task 1 into launch, decode and probe task lines, or add `plan_expansion: allow` (`rework_cap: 3` is already set).
+- N4 [B Executability] captures.json has no pinned keys for the recorded version or the live/synthesized marker. Fix: mirror `tests/fixtures/codex/v1/provenance.json` (`cli_version`, `families[].source_kind`).
+- N5 [B Executability] Quote: "no fixture holds an account identifier or home path". "Account identifier" has no definition. Fix: name the markers, at least those of `test_evidence_has_no_personal_paths_or_credentials` in tests/drivers/test_codex_fixtures.py.
+- N6 [B, G Gaps] Quote: "gemini_host_probe ... is opt-in and records actual driver/provider/model/session evidence ... for AP 00017". Neither the opt-in switch nor the evidence location and shape is named. The same gap exists in 00059 (driver_identity_recorded) and 00060 (codex_gemini_managed).
+- N7 [E Collisions, G Gaps] 00060 line 35 names 00069 for real-host certification. Drained first, 00060's codex_gemini_managed can only record unavailable, and no PRD runs it again after 00069 lands. Fix: 00069 Phase 2 runs 00060's canary once, or 00060 says the operator runs it after 00069.
+- N8 [H Goal alignment] designs/autopilot-optional-supervision.md line 21 and agent-plugins design 00011 line 82 still say OV 00059 adds the Gemini driver. Fix: name OV 00069.
+- N9 [C Coherence] The Integration layer names "Installed evidence and documentation", which is no Module (the same pattern is in 00059 and 00060).
+- N10 [B Executability] The eligibility line checks the binary, not authentication. On an unauthenticated host the gate passes and the Phase 0 premise stops the PRD (a stall, not a skip). Fix after Q1: add a read-only authentication check to `eligibility` if the chosen CLI has one.
+
+Questions (each blocks 00069):
+
+- Q1 Which CLI carries the Gemini route? Three real options:
+  1. (Recommended) Copilot CLI with a pinned Gemini model. Retarget eligibility, characterization (`copilot --version`), argv and `default_tiers` to `copilot --model <pinned Gemini model>`. Good: matches the done AP 00014 adapter, the AP 00017 receipts and this machine. Bad: driver name and provider differ, so the diversity preflight must take the provider from the pinned model; calls spend Copilot credits. Ugly: Copilot also serves Claude and GPT models, so the driver must refuse any non-Gemini model or the Claude-free profile leaks silently.
+  2. Native `gemini` CLI as written. Good: no rewrite, and `-m` can be omitted safely. Bad: contradicts AP 00014, and the gate never passes on this machine. Ugly: AP 00017 reads the Copilot session identity, so certification may never bind a native session.
+  3. One driver with two backends (Copilot first, native fallback), like the use-gemini helper. Good: runs on either install. Bad: two version pins, two fixture sets and two test surfaces in one PRD. Ugly: a fallback hides which route ran, which is the fact certification must prove.
+- Q2 What does Gemini's `default_prompt(phase)` return? Two real options, and a third that is weak:
+  1. (Recommended) Refuse: raise `ValueError` that names the missing prompt, so a Gemini launch needs a configured `[agents.<name>.prompts]` entry or a controller job prompt. Good: no invented skill name; in the profile Gemini takes jobs, not phases. Bad: differs from Claude and Codex, so the shared conformance test needs a Gemini branch. Ugly: a phase route that names Gemini without a prompt fails at launch, not at config load.
+  2. A native skill invocation, as Codex uses `$run-autopilot`. Good: same shape as the other drivers. Bad: needs an installed Autopilot for the chosen CLI and its invocation syntax; none is recorded. Ugly: the prompt silently does nothing useful if the skill is absent.
+  3. The provider-neutral handoff text with no skill prefix (weak): Gemini would run a phase without the Autopilot skill.
+
+Verdict for 00069: FIX. READY after Q1 and Q2 are answered and written in; expect a partial rewrite of the eligibility line, Phase 0 and the Feature after Q1.
+
 ## Reshapes
 
 - 00059: split the Gemini adapter (driver, CLI characterization, `tests/drivers/test_gemini.py`) into its own PRD ahead of routing and isolation, gated on the Gemini binary. Reason: separate subsystem, its own test surface, and the only part that needs an external tool.
@@ -70,7 +114,7 @@ Eligibility DAG in `tools/autopilot-prerequisites` agrees with every PRD's Found
 
 ## End state after this batch
 
-With all six done, OVCAQ is a headless package: the external controller is the single workflow writer, `state/` and `workflow/` are gone, jobs route across Codex, Claude and Gemini with isolated contexts, supervision reconciles claims and processes, waves run, the operations API is public, and Textual/Rich are removed. Left half-finished unless the findings are fixed: wave data not exposed through the operations API, drain-headline and archived-state fixes with no builder, and the Gemini adapter built from invented fixtures. Still outside the batch: provisioning, cutover and release (held 00010, 00011, 00014).
+With all six done, OVCAQ is a headless package: the external controller is the single workflow writer, `state/` and `workflow/` are gone, jobs route across Codex, Claude and Gemini with isolated contexts, supervision reconciles claims and processes, waves run, the operations API is public, and Textual/Rich are removed. Left half-finished unless the findings are fixed: wave data not exposed through the operations API, drain-headline and archived-state fixes with no builder, and the Gemini adapter (00069), whose CLI route and default prompt wait on the author (Q1, Q2). Still outside the batch: provisioning, cutover and release (held 00010, 00011, 00014).
 
 ## Frontmatter tuning
 
@@ -98,7 +142,17 @@ Decision walk 2026-12-10 (the user decided D2-D5; an agent applied them):
 - D5 [00061, 00064] wave wiring: applied. 00061 now only emits wave_observation data: the Feature and Module no longer expose the public projection, and the Phase 2 task drops "through public commands" and wave_operator_parity. 00064 gains Phase 1 task 3 (Acceptance wave_operator_parity in tests/operations/test_projection.py), which wires src/ovcaq/runtime/wave_observation.py into projection.py and events.py; the file is in its tree, Feature Behavior and Module Observations, and the unavailable-until-producer rule stays. Tool commit 737127e sets `64: (58, 61)`; 00064's Foundation text now says 00058 and 00061 completed and no longer says it can run beside 00059/00060.
 - Resolved with D2 and D5: the 00059 and 00061/00064 Reshapes and the first Gap.
 - Checks after the walk: `ground_prd.py` over `backlog/`: 0 blocking, 0 unverified. `check_links.py`: 1 row under `backlog/` (00060 line 40, the pre-existing URL false positive), none in 00059, 00061, 00064 or 00069. Prerequisite tool tests (`tests/workflow_client/test_prerequisites*.py`, `test_contract_conformance.py`): 356 passed.
-- Open Blocking: 0. Verdict stays NO-GO: 00069 has not been through lenses A-H, and the 00060 reshape proposal (split, or `plan_expansion: allow`) is undecided while this walk grew 00060 to 155 lines and 7 task lines. To reach GO: review 00069, then decide the 00060 reshape.
+- Open Blocking after the walk: 0. The verdict then waited on two items: the 00069 review and the 00060 reshape. R1 below settled the reshape. The 00069 review (Findings, block "00069 (reviewed 2026-12-10)") fixed 2 Blocking findings and left 2 open that need the author (Q1, Q2). Verdict: NO-GO with 2 Blocking open, as on line 3. To reach GO: answer Q1 and Q2, write the answers into 00069, and re-run lens A on it.
+- R1 [00060] reshape: decided by the agent (reversible PRD text): keep 00060 whole and restore `plan_expansion: allow` in its frontmatter. Reasons: the 2026-10-25 review already chose this for 00060; at 155 lines it is under create-prd's split rule of about 200; a split would add a full review cycle for one module. Rejected: the split of the agoge hold and post-drain items into a new PRD.
+
+00069 review, 2026-12-10 (an agent applied the fixes that the evidence settles):
+
+- B1 [00069] config.py and job_router.py vs the neutrality scan: applied. Task 1 registers the driver in `build_driver` only and keeps src/ovcaq/config.py unchanged; the Feature and task 2 say the Codex + Gemini profile is configured role routes and job_router.py names no provider; src/ovcaq/config.py left the tree.
+- B2 [00069] version check: applied. The Feature pins a constant in src/ovcaq/drivers/gemini.py that holds the first line of cli-version.txt; `probe()` returns an unhealthy `DriverHealth` naming both versions before the authentication check; runtime never reads tests/fixtures. Task 1 acceptance adds gemini_version_mismatch_unhealthy.
+- N1 [00069] driver documentation target: applied. The Phase 2 task and the tree name docs/driver-protocol.md instead of docs/operations.md.
+- N2 [00069] stdin: applied. The Feature says the shared runner already closes stdin, so the driver adds no stdin handling.
+- B3 and B4 [00069]: not touched; recorded as Q1 and Q2. N3-N10: recorded only.
+- Checks after the fixes: `ground_prd.py` over `backlog/`: 0 blocking, 0 unverified. `check_links.py`: 1 row under `backlog/` (00060 line 41, the known false positive), none in 00069. Lens A re-run on 00069: headings in template order, 4 task lines, each with `Acceptance:`.
 
 ## Skipped or unverified
 
@@ -111,3 +165,4 @@ Decision walk 2026-12-10 (the user decided D2-D5; an agent applied them):
 - Lens H discovery traceability: the PRDs cite the design doc, not a discovery doc; the discovery files were not read.
 - Gemini availability was measured in this session's shell only.
 - README not read as a goal source (AGENTS.md, project capsule, design doc and git log were).
+- 00069 review: the claim that the native Gemini CLI is discontinued comes from the agent-plugins source and changelog, not from an upstream source. No Gemini or Copilot command was run, so no CLI behavior (login, version output, default model) was observed. Warden and Seatbelt behavior for `gemini` or `copilot` in the loop was not checked. The prerequisite tool ran for 00069 only in this pass.

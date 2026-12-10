@@ -4,6 +4,7 @@ model_tier_rationale: Cross-process contracts, extraction equivalence and concur
 lane: full
 rework_cap: 3
 catchup: force
+plan_expansion: allow
 eligibility: python3 tools/autopilot-prerequisites --prd 00060
 ---
 # OVCAQ headless supervision and controller reconciliation
