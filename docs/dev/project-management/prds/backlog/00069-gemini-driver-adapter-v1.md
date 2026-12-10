@@ -4,6 +4,7 @@ model_tier_rationale: Provider CLI characterization, cancellation and failure cl
 lane: full
 rework_cap: 3
 catchup: force
+plan_expansion: allow
 eligibility: python3 tools/autopilot-prerequisites --prd 00069 && command -v copilot
 ---
 # OVCAQ Gemini driver adapter

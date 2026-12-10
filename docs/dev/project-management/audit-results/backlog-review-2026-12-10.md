@@ -141,7 +141,8 @@ Decision walk 2026-12-10 (the user decided D2-D5; an agent applied them):
 - B2 [00069] version check: applied. The Feature pins a constant in src/ovcaq/drivers/gemini.py that holds the first line of cli-version.txt; `probe()` returns an unhealthy `DriverHealth` naming both versions before the authentication check; runtime never reads tests/fixtures. Task 1 acceptance adds gemini_version_mismatch_unhealthy.
 - N1 [00069] driver documentation target: applied. The Phase 2 task and the tree name docs/driver-protocol.md instead of docs/operations.md.
 - N2 [00069] stdin: applied. The Feature says the shared runner already closes stdin, so the driver adds no stdin handling.
-- B3 and B4 [00069]: first recorded as Q1 and Q2; settled below. N3-N11: recorded only.
+- B3 and B4 [00069]: first recorded as Q1 and Q2; settled below. N4-N11: recorded only.
+- N3 [00069] plan size: applied by the main session. `plan_expansion: allow` added to the frontmatter, as for 00060 (R1). The "stall" mechanism is likely here, because the comparable Codex adapter planned 17 tasks.
 - Checks after the fixes: `ground_prd.py` over `backlog/`: 0 blocking, 0 unverified. `check_links.py`: 1 row under `backlog/` (00060 line 41, the known false positive), none in 00069. Lens A re-run on 00069: headings in template order, 4 task lines, each with `Acceptance:`.
 
 Q1 and Q2, 2026-12-10: the main session decided both under the user's standing authorization for reversible PRD edits, following the recorded strategy of AP 00014 (agent-plugins `plugins/autopilot/scripts/gemini.py` line 3 and `plugins/autopilot/CHANGELOG.md` line 7, verified by the main session; `mise which gemini` fails on this machine). An agent applied them to 00069.
