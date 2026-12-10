@@ -35,10 +35,10 @@ cross_driver_wave_review → distinct driver reviewers consume isolated member w
 ### Capability: Observations
 
 #### Feature: Publish wave outcomes
-- **Description**: Expose operator facts through the public projection.
+- **Description**: Emit neutral wave/job observation data from src/ovcaq/runtime/wave_observation.py.
 - **Inputs**: Wave execution journal, controller snapshots and normalized events.
 - **Outputs**: Versioned wave/job observations and partial-failure details.
-- **Behavior**: Preserve abort, retry, interrupted landing and cleanup semantics. Emit neutral data for OV00064; do not edit or require TUI code. Advertise advanced readiness only after all source rows have evidence.
+- **Behavior**: Preserve abort, retry, interrupted landing and cleanup semantics. Emit neutral data for OV00064; do not edit or require TUI code. OV00064 wires this data into the operations projection; this PRD edits no operations file. Advertise advanced readiness only after all source rows have evidence.
 
 ## Structural Decomposition
 
@@ -64,7 +64,7 @@ New symbols: `src/ovcaq/runtime/waves.py`, `src/ovcaq/runtime/worktrees.py`, `sr
 
 ### Module: Observations
 - **Maps to capability**: Observations
-- **Responsibility**: Expose operator facts through the public projection.
+- **Responsibility**: Emit neutral wave/job observation data for OV00064.
 - **Exports**: Versioned wave/job observations and partial-failure details.
 New symbols: `src/ovcaq/runtime/wave_observation.py`, `tests/runtime/test_wave_observation.py`
 
@@ -104,7 +104,7 @@ OV 00060 completed and explicit [autopilot].plugin_artifact with AP00017 conform
 **Goal**: Prove installed behavior and record evidence.
 
 **Tasks**:
-- [ ] Run installed plugin/controller wave canaries through public commands. (depends on: Phase 1) — Acceptance: advanced_profile_truth and wave_operator_parity require exact source coverage without TUI dependency.
+- [ ] Run installed plugin/controller wave canaries and check the emitted wave_observation data. (depends on: Phase 1) — Acceptance: advanced_profile_truth requires exact source coverage in the wave_observation data without TUI dependency.
 
 **Exit Criteria**: Named integration scenarios and `./tools/check` pass. Generated CLI documentation matches the parser; no hold is released.
 

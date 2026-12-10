@@ -1,6 +1,6 @@
 # Backlog review - ovcaq - 2026-12-10
 
-Verdict: NO-GO (4 Blocking open)
+Verdict: NO-GO (0 Blocking open)
 
 Mode: report-only (steps 1-7). No PRD was edited, moved or committed. Target: `docs/dev/project-management/prds/backlog/` (6 PRDs: 00058-00061, 00064, 00065). `wip/` is empty. `hold/` holds 48 parked PRDs. Law: `~/.agents/skills/create-prd/SKILL.md` and `assets/` as read today. Budget and tier rules: autopilot plugin 0.10.0 `plan-tasks/SKILL.md`.
 
@@ -16,11 +16,12 @@ Mechanical gates, measured 2026-12-10:
 | # | PRD | template | lines | subsystems | depends on | verdict |
 |---|-----|----------|-------|------------|------------|---------|
 | 00058 | Workflow authority extraction | standard | 135 | workflow_client, cli, workflow_cli, supervisor_cli, runtime, tui, state + workflow (retired), docs | 00057, 00062 (done); `[workflow]` controller artifact + contract bundle (eligibility) | READY |
-| 00059 | Mixed-driver job placement and isolation | standard | 126 | runtime, config, drivers (new Gemini adapter), docs | 00058, 00063 (eligibility) | FIX |
-| 00060 | Headless supervision and controller reconciliation | standard | 143 | runtime (supervisor, session, decision, reconciliation, execution_store, registry, agoge_hold), supervisor_cli, docs | 00059 (eligibility); AP 00014 guard, AP 00016 handoff (stated) | FIX |
-| 00061 | Waves and worktree collaboration | standard | 121 | runtime (waves, worktrees, wave_recovery, wave_observation), docs | 00060; `[autopilot].plugin_artifact` with AP00017 (eligibility) | FIX |
-| 00064 | Public operations API | standard | 128 | operations (new), operations_cli, cli, tui, contracts, tools, docs | 00058 (eligibility) | FIX |
+| 00059 | Mixed-driver job placement and isolation | standard | 124 | runtime, config, drivers (edge), docs | 00058, 00063 (eligibility) | READY |
+| 00060 | Headless supervision and controller reconciliation | standard | 155 | runtime (supervisor, session, decision, reconciliation, execution_store, registry, agoge_hold), supervisor_cli, docs | 00059 (eligibility); AP 00014 guard, AP 00016 handoff (stated) | READY |
+| 00061 | Waves and worktree collaboration | standard | 121 | runtime (waves, worktrees, wave_recovery, wave_observation), docs | 00060; `[autopilot].plugin_artifact` with AP00017 (eligibility) | READY |
+| 00064 | Public operations API | standard | 130 | operations (new), operations_cli, cli, tui, runtime (wave_observation), contracts, tools, docs | 00058, 00061 (eligibility) | READY |
 | 00065 | Headless distribution and TUI removal | standard | 132 | pyproject, uv.lock, tui (removed), cli, supervisor_cli, packaging tests, docs | 00060, 00061, 00064; `[operator].client_artifact` with Tower00003 (eligibility) | READY |
+| 00069 | Gemini driver adapter (split from 00059 on 2026-12-10) | standard | 129 | drivers (new Gemini adapter, edge), config, runtime (job_router), test fixtures, docs | 00059; gemini on PATH (eligibility) | NEW, not reviewed |
 
 Eligibility DAG in `tools/autopilot-prerequisites` agrees with every PRD's Foundation Layer text. Every stated cross-PRD dependency points at a lower number.
 
@@ -88,6 +89,16 @@ Apply pass 2026-12-10, limited to Blocking findings that need no author input (1
 
 - [00064] B Executability (Contract C not in the PRD): applied. Copied the five commands, the protocol-major 1 fields, the control request fields and the snapshot projections into the Feature "Versioned operations projection" Behavior. Checked against `agent-plugins/docs/dev/project-management/designs/00011-autopilot-standalone-design.md` lines 88-92. `ground_prd.py` after the edit: no new row for 00064 (2 `ok` citations), 1 blocking row left (00060 line 136). `check_links.py`: no row for 00064.
 - [00059] B Executability, [00060] grounding + collisions, [00060] C Coherence, [00061] E/G order: not touched. Each needs the author.
+
+Decision walk 2026-12-10 (the user decided D2-D5; an agent applied them):
+
+- D2 [00059] Gemini split: applied. 00059 lost the Gemini characterization task, the Gemini driver, the Claude-free profile text, `src/ovcaq/drivers/gemini.py` and `tests/drivers/test_gemini.py` (tree and New symbols), and the codex_build_gemini_review and gemini_driver_conformance clauses and metric. Routing now covers Claude and Codex; the real host probe is Codex + Claude. New PRD `00069-gemini-driver-adapter-v1.md` (standard template) depends on 00059: Phase 0 records `gemini --version` in tests/fixtures/gemini/v1/cli-version.txt as the supported version and then characterizes at that version; a premise stops the task and reports on any interactive login; eligibility is `python3 tools/autopilot-prerequisites --prd 00069 && command -v gemini`. Tool commit 737127e adds `69: (59,)` to DEPENDENCIES and the test data. 00060's certification sentence now names 00059 (routing) and 00069 (Gemini adapter).
+- D3 [00060] archived_state_has_no_home_paths: applied. Deleted from Test Strategy. Recorded for the controller as agent-plugins intake 00121 (`intake/new/00121-archived-state-repo-relative-paths/idea.md`, commit 92a605b on master; upstream took 00120 during the walk).
+- D4 [00060] coherence: applied. Added Features "Drain headline" and "Post-drain triage synchronization" under Supervision. New Phase 1 task: Acceptance drain_headline_names_stalled_prds in tests/runtime/test_controller_supervision.py, module src/ovcaq/runtime/decision.py. The Phase 2 triage task's Acceptance now names post_drain_triage_sync in the same test file, module src/ovcaq/runtime/supervisor.py. No new file.
+- D5 [00061, 00064] wave wiring: applied. 00061 now only emits wave_observation data: the Feature and Module no longer expose the public projection, and the Phase 2 task drops "through public commands" and wave_operator_parity. 00064 gains Phase 1 task 3 (Acceptance wave_operator_parity in tests/operations/test_projection.py), which wires src/ovcaq/runtime/wave_observation.py into projection.py and events.py; the file is in its tree, Feature Behavior and Module Observations, and the unavailable-until-producer rule stays. Tool commit 737127e sets `64: (58, 61)`; 00064's Foundation text now says 00058 and 00061 completed and no longer says it can run beside 00059/00060.
+- Resolved with D2 and D5: the 00059 and 00061/00064 Reshapes and the first Gap.
+- Checks after the walk: `ground_prd.py` over `backlog/`: 0 blocking, 0 unverified. `check_links.py`: 1 row under `backlog/` (00060 line 40, the pre-existing URL false positive), none in 00059, 00061, 00064 or 00069. Prerequisite tool tests (`tests/workflow_client/test_prerequisites*.py`, `test_contract_conformance.py`): 356 passed.
+- Open Blocking: 0. Verdict stays NO-GO: 00069 has not been through lenses A-H, and the 00060 reshape proposal (split, or `plan_expansion: allow`) is undecided while this walk grew 00060 to 155 lines and 7 task lines. To reach GO: review 00069, then decide the 00060 reshape.
 
 ## Skipped or unverified
 
