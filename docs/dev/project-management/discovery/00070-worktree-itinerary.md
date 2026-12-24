@@ -2,7 +2,7 @@
 
 ## Classification
 
-Depth: standard | Date: 2026-12-23 | Status: open
+Depth: standard | Date: 2026-12-23 | Status: ready for PRD
 
 ## Problem
 
@@ -36,7 +36,7 @@ Flight Plan. Alternatives: Route, Rotation. The taxonomy is in
   installed or not running.
 - **Open a worktree.** OVCAQ creates or reuses the worktree of a branch and runs
   there.
-- **Explicit step kind.** A step declares how it runs, in its details. Proposed:
+- **Explicit step kind.** A step declares how it runs, in its details:
   `run: prd <ID>` (one Flight) or `run: session` (one session with the step text
   as its assignment). A step with no declaration belongs to the person: OVCAQ
   stops there and notifies.
@@ -47,12 +47,17 @@ Flight Plan. Alternatives: Route, Rotation. The taxonomy is in
 - **Evidence finishes a step.** A PRD step is finished when the workflow
   controller reports the PRD complete. A process exit or a final message
   finishes nothing. A step that parks stops the itinerary.
+- **Session step evidence.** A `run: session` step can declare `check: <argv>`.
+  OVCAQ runs it without a shell and ticks the step when it passes. Without a
+  check, OVCAQ stops after the session and the person ticks the step.
+- **Commit the tick.** OVCAQ commits the plan alone after it ticks a step.
+- **Eligibility.** A PRD that fails its eligibility check stops the run.
 - **Fail closed.** A plan with format faults stops the run. A plan with no open
   step ends the run. Neither one falls back to the backlog.
 - **The person steers.** OVCAQ reads the file again before each step and
   immediately before each write. It changes only the lines of its own step.
-- **No self-extension.** A `run:` declaration added by a session that OVCAQ
-  launched does not run until the person accepts it.
+- **No self-extension.** A `run:` or `check:` line added or changed by a
+  session that OVCAQ launched does not run until the person accepts it.
 
 ### Nice to have
 
@@ -80,6 +85,10 @@ Flight Plan. Alternatives: Route, Rotation. The taxonomy is in
 
 ## Codebase context
 
+- **PRD entry**: the controller's `prd.enter` takes a list of PRD names and
+  picks from that list only (`agent-plugins`
+  `plugins/autopilot/controller/autopilot_state/lifecycle.py`). One name runs
+  one PRD. It does not run the eligibility check.
 - **Selection**: `src/ovcaq/workflow/selection.py`, called from
   `src/ovcaq/workflow_cli.py`. `src/ovcaq/workflow_client.py` is the controller
   client. PRD entry is described in discovery 00003.
@@ -103,9 +112,6 @@ Flight Plan. Alternatives: Route, Rotation. The taxonomy is in
 
 ## Needed changes outside OVCAQ
 
-- **Format ownership.** OVCAQ cannot depend on a Herdr mod for the format. Move
-  the specification and its good and bad examples to a neutral place. Test both
-  parsers (JavaScript and Python) against the same examples.
 - **Plan write rule.** The rule says that only the session doing the work changes
   the plan. It must also allow the orchestrator that launched that session, and
   must say which of the two ticks a step.
@@ -136,18 +142,10 @@ Flight Plan. Alternatives: Route, Rotation. The taxonomy is in
   second run can take it again.
 - **Lost edits.** The person and OVCAQ write the same file.
 
-## Open questions
+## Prerequisites
 
-- Step kind: the `run:` declaration (recommended), or a fixed step-line form such
-  as `Run <ID>`? Existing plans need an edit in both cases, unless the form
-  matches them.
-- Does OVCAQ commit the plan after it ticks a step? Recommended: yes, the plan
-  alone, so that the next step starts from a clean tree.
-- What evidence finishes a `run: session` step? Candidates: the session ticks
-  the step, a check command in the details, or the person.
-- Can the controller enter a PRD by ID and stop after it? Verify against the
-  controller contract before promotion to a PRD.
-- Order against the controller extraction (PRD 00058) and waves (PRD 00061).
+- PRD 00058: the controller is the only workflow writer.
+- PRD 00061: it builds `runtime/worktrees.py`. This work reuses it.
 
 ## Discovery log
 
@@ -159,3 +157,26 @@ Flight Plan. Alternatives: Route, Rotation. The taxonomy is in
 
 **Answer**: Yes. Operator: it "should be just an extension". If OVCAQ finds a
 plan, it follows it. Each step is a new session.
+
+### Q3: How does a step declare its kind?
+
+**Answer**: `run:` lines. A fixed step-line form is ambiguous: two steps can name
+the same PRD and mean different work. Chosen by the agent, reversible. Existing
+plans need an edit before OVCAQ runs their steps.
+
+### Q4: What finishes a session step, and who commits the tick?
+
+**Answer**: A declared check, else the person. OVCAQ commits the plan alone.
+Chosen by the agent, reversible.
+
+### Q5: Can OVCAQ run exactly one PRD?
+
+**Answer**: Yes. Pass one name to `prd.enter`. Verified in the controller code on
+2026-12-24.
+
+### Q6: Where does the plan format live?
+
+**Answer**: The specification stays in `herdr-app`. OVCAQ has its own parser and
+a copy of the good and bad examples as test fixtures, so it has no runtime or
+test dependency on Herdr. A test compares the copy with the source only when the
+operator configures the source path. Chosen by the agent, reversible.
