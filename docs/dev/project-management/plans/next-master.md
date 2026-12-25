@@ -42,6 +42,10 @@
 - [ ] Run PRD 00061 autopilot-wave-parity
    Why: PRD 00071 needs it.
    Check: PRD 00061 is in `prds/done/`.
+- [ ] Run AP PRD 00118 loop-worktree-scope in agent-plugins (waiting for a session there)
+   Why: PRD 00071 asks the controller `select --prd <file>` before it enters a PRD. AP PRD 00118
+   adds that command. Its own need, AP 00020, is done.
+   Check: the PRD is in `prds/done/` of agent-plugins and the plugin is installed.
 - [ ] Run PRD 00071 worktree-itinerary (waiting for PRDs 00058 and 00061)
    Why: discovery 00070 (worktree plan as an OVCAQ work source).
    Do: run `/autopilot:run-autopilot` on PRD 00071.
