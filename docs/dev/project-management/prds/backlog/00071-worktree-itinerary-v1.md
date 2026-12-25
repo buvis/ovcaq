@@ -63,7 +63,7 @@ Run the steps in order.
 - **Description**: One step runs one PRD and no other.
 - **Inputs**: `run: prd <ID>`, the PRD buckets of the checkout.
 - **Outputs**: A ticked step, or a stop with the reason.
-- **Behavior**: Resolve the ID to exactly one file in `wip/` or `backlog/`; zero or several files stop the run (a PRD in `hold/` or `done/` therefore stops it). Send `prd.enter` with that one name. Start a new session for the step. Launch nothing for another PRD. Tick only when the controller snapshot lists the PRD as completed. A stalled, parked or deferred PRD leaves the step open and stops. The pinned controller contract has no eligibility check for a named PRD, so a PRD that declares eligibility stops the run for the person.
+- **Behavior**: Resolve the ID to exactly one file in `wip/` or `backlog/`; zero or several files stop the run (a PRD in `hold/` or `done/` therefore stops it). Send `prd.enter` with that one name. Start a new session for the step. Launch nothing for another PRD. Tick only when the controller snapshot lists the PRD as completed. A stalled, parked or deferred PRD leaves the step open and stops. `prd.enter` runs no eligibility check, so first run `<controller_argv> --json select --project-root <checkout> --prd <file>` (buvis/agent-plugins PRD 00118). Send `prd.enter` only when the output `prd` is that file name. A null `prd`, another name, a nonzero exit or a controller without `--prd` stops the run, with the `skipped` entry or the error as the reason.
 
 #### Feature: Run a session step
 - **Description**: One plain session with the step as its assignment.
@@ -119,7 +119,7 @@ CHANGELOG.md
 - **Maps to capability**: Itinerary run
 - **Responsibility**: Select the next step, launch it, check evidence, tick.
 - **Location**: `src/ovcaq/itinerary/runner.py`
-- **New symbols**: `run_itinerary`, `no_plan_file_drains_as_before`, `dry_run_writes_nothing`, `two_prd_steps_then_person_step`, `step_moved_during_run`, `session_step_without_check`, `parked_prd_stops`, `faulty_plan_never_drains_backlog`, `eligibility_prd_stops`, `session_tick_without_evidence_stops`
+- **New symbols**: `run_itinerary`, `no_plan_file_drains_as_before`, `dry_run_writes_nothing`, `two_prd_steps_then_person_step`, `step_moved_during_run`, `session_step_without_check`, `parked_prd_stops`, `faulty_plan_never_drains_backlog`, `eligibility_prd_stops`, `eligible_prd_runs`, `session_tick_without_evidence_stops`
 - **Uses**: `ControllerClient` in `src/ovcaq/workflow_client.py`; worktree code from PRD 00061 (unverified library claim).
 
 ### Module: Holds
@@ -131,7 +131,7 @@ CHANGELOG.md
 ## Dependency Graph
 
 ### Foundation Layer (Phase 0)
-No dependencies inside this PRD. PRD 00058 and PRD 00061 must be done.
+No dependencies inside this PRD. PRD 00058 and PRD 00061 must be done, and the installed controller must have `select --prd` (buvis/agent-plugins PRD 00118).
 
 - **Plan**: steps, faults, ticks.
 
@@ -178,7 +178,8 @@ No dependencies inside this PRD. PRD 00058 and PRD 00061 must be done.
 - **Edge case**: `session_step_without_check` → stop, step open.
 - **Error case**: `parked_prd_stops` → step open, no further launch.
 - **Error case**: `faulty_plan_never_drains_backlog` → stop, no session.
-- **Error case**: `eligibility_prd_stops` → stop before `prd.enter`.
+- **Error case**: `eligibility_prd_stops` → `select --prd` returns a null `prd`; stop before `prd.enter`.
+- **Happy path**: `eligible_prd_runs` → `select --prd` returns the name of a PRD with eligibility; `prd.enter` follows.
 - **Error case**: `session_tick_without_evidence_stops` → a session ticks its own or a later step; the run stops and names it.
 
 ## Risks
