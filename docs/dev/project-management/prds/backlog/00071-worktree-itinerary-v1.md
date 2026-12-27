@@ -69,7 +69,7 @@ Run the steps in order.
 - **Description**: One plain session with the step as its assignment.
 - **Inputs**: Step text and detail lines.
 - **Outputs**: A ticked step, or a stop.
-- **Behavior**: The assignment is the step line and details without the `run:` and `check:` lines. Start a new session through a driver. With `check:`, run it in the checkout; exit 0 ticks the step, any other result or a timeout of 600 seconds stops. Without `check:`, stop after the session for the person to tick. A process exit or a final message ticks nothing.
+- **Behavior**: The assignment is the step line and details without the `run:` and `check:` lines. Start a new session through a driver. With `check:`, run it in the checkout; exit 0 ticks the step, any other result or a timeout of 600 seconds stops. Without `check:`, stop after the session for the person to tick. A process exit or a final message ticks nothing. A session that a usage limit stops gets these rules too, until PRD 00072 is done: that PRD starts the step again on another agent at the same tier.
 
 #### Feature: Person steps
 - **Description**: Stop where the person has work.
