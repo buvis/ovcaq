@@ -57,7 +57,7 @@ Run the steps in order.
 - **Description**: Run the itinerary of another branch.
 - **Inputs**: `--branch <name>`, config key `[itinerary].worktree_root`.
 - **Outputs**: A created or reused worktree at `<worktree_root>/<branch with / as ->`.
-- **Behavior**: Use the worktree code of PRD 00061 (`src/ovcaq/runtime/worktrees.py`). Without the config key, exit with a usage error. A missing branch starts at HEAD. Reuse a worktree only when it has that branch checked out. A worktree without a plan file stops the run and drains nothing. Never delete a worktree.
+- **Behavior**: Use the worktree code of PRD 00061 (`src/ovcaq/runtime/worktrees.py`). Without the config key, exit with a usage error. The config can also hold the key `[itinerary].failover_agents` of PRD 00072 before that PRD is done: accept that key and do not read it. A missing branch starts at HEAD. Reuse a worktree only when it has that branch checked out. A worktree without a plan file stops the run and drains nothing. Never delete a worktree.
 
 #### Feature: Run a PRD step
 - **Description**: One step runs one PRD and no other.
