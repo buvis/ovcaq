@@ -22,7 +22,7 @@ this item carries its findings to OVCAQ.
 
 - **Launch.** `kiro-cli chat --trust-all-tools --model M --effort E "<words>"`.
   `copilot --allow-all --model M --reasoning-effort E --session-id <uuid> -i "<words>"`.
-  `pi --model github-copilot/<model> --thinking E "<words>"`. Each started a
+  `pi --model <provider>/<model> --thinking E "<words>"`. Each started a
   session with a first message of more than one line.
 - **Limit of Copilot.** The record `~/.copilot/session-state/<uuid>/events.jsonl`
   has the event `session.error` with `errorType` `quota` (HTTP 402, "You have
@@ -33,24 +33,36 @@ this item carries its findings to OVCAQ.
   seen live: "You've reached your monthly usage limit" (also weekly, daily,
   hourly, or no period), "You've reached your overage limit", "You're using
   credits faster than your rate limit allows. Please wait up to 2 hours".
-- **Limit of Pi.** On the screen only: "Error: 429 quota exceeded" (seen live).
-  Pi keeps its last lines at the bottom of the terminal, with empty rows above.
-- **One account.** The hosted models of Pi come from GitHub Copilot. Pi and
-  Copilot stopped in the same minute. A lock of one must hold the other.
+- **Limit of Pi.** On the screen only: a line `Error: <HTTP status> <words>` of
+  its provider ("Error: 429 quota exceeded", seen live with a model of GitHub
+  Copilot). 429 and 402 count as a limit; "402" for OpenRouter with no credits
+  comes from its documentation. Pi keeps its last lines at the bottom of the
+  terminal, with empty rows above.
+- **Whose usage Pi takes.** The person, 2026-12-27: "why Pi would take from
+  Copilot usage? Let Pi use either local models or my openrouter sub". So the
+  models of Pi are `openrouter/<model>` or `llamacpp/<model>`, and a limit of Pi
+  belongs to the provider, the first part of the name. A model of GitHub Copilot
+  in Pi takes the usage of Copilot (both stopped in the same minute): do not
+  count it as a route of its own.
+- **Pi can be not ready.** OpenRouter was not logged in (`pi auth check --model
+  <model>` gives exit 1; the login is `pi auth login openrouter --api-key`), and
+  the llama.cpp server of the local models did not run (Pi says "Connection
+  error"). A driver must check the provider before it counts Pi as a route.
 - **Effort of Kiro.** Its Claude models take `low`, `high` and `xhigh`. They
   refuse `medium` with a warning, and the call goes on.
 - **Kiro with no tool.** `kiro-cli chat --no-interactive --trust-tools= --model M
   --effort E`, prompt on stdin, answer alone on stdout. A tool call is refused.
-- **Not proven.** GitHub Copilot had no usage left, so no turn of Copilot or Pi
-  ran. Their model names passed the check of Copilot; their efforts are not tried.
+- **Not proven.** GitHub Copilot had no usage left, so no turn of Copilot ran:
+  its model names passed its check, their efforts are not tried. No turn of Pi
+  ran with a model of OpenRouter or of this machine.
 
 ## Options
 
-1. One driver for each agent, Kiro first (recommended: only Kiro has usage of
-   its own, so only Kiro adds a route when Claude, Codex and GitHub Copilot are
-   at a limit).
+1. One driver for each agent, Kiro first (recommended: Kiro and Pi have usage of
+   their own, so each adds a route when Claude, Codex and GitHub Copilot are at a
+   limit, and Kiro is logged in today).
    - Good: each driver gets its own characterization and fixtures, as Codex did.
-   - Bad: three PRDs, and Pi adds no route while its models come from Copilot.
+   - Bad: three PRDs, and Pi adds no route before its OpenRouter login.
    - Ugly: three programs that change their text and flags without notice.
 2. One Copilot driver for two uses: this one and the Gemini driver of PRD 00069,
    which also runs the `copilot` binary.
