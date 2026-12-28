@@ -45,16 +45,36 @@ this item carries its findings to OVCAQ.
   in Pi takes the usage of Copilot (both stopped in the same minute): do not
   count it as a route of its own.
 - **Pi can be not ready.** OpenRouter was not logged in (`pi auth check --model
-  <model>` gives exit 1; the login is `pi auth login openrouter --api-key`), and
-  the llama.cpp server of the local models did not run (Pi says "Connection
-  error"). A driver must check the provider before it counts Pi as a route.
+  <model>` gives exit 1; the login is `pi auth login openrouter --api-key`; the
+  person logged in on 2026-12-28), and the llama.cpp server of the local models
+  did not run (Pi says "Connection error"; `pi auth check` says "ready" all the
+  same). A driver must check the provider before it counts Pi as a route. For a
+  local model the check is the preflight of the `use-qwen` skill
+  (`qwen-run.sh --approved-only --preflight`): it names the approved model that
+  answers now, as `preflight: healthy (provider 'X', model 'Y')`.
+- **The order of the routes.** The person, 2026-12-28: "pi is our most versatile
+  harness now as it can work with local models and use openrouter. Local models
+  use is unrestricted and preferred in case the task is likely to be completed
+  by a local model without issues - make sure this is followed, it is important,
+  it saves my money. Openrouter access is a fallback when we need to use a model
+  otherwise not available due to limits being reached." So a local model in Pi
+  is the first route for a small task (the `use-qwen` skill measured such models
+  as trusted for work in one file), and a model of OpenRouter in Pi is the last
+  route: only when a limit stops that model on each other agent. The plan runner
+  has both rules since 2026-12-28: a level `local` below `light`, which its judge
+  picks; a local session that does not finish is no failed try, and its step
+  goes to `light`; Pi with OpenRouter is the last agent at a limit, also for a
+  session that ran in Pi. Tried live: a typo step ran in Pi with
+  Qwen4-35B-A3B on this machine in 42 seconds.
 - **Effort of Kiro.** Its Claude models take `low`, `high` and `xhigh`. They
   refuse `medium` with a warning, and the call goes on.
 - **Kiro with no tool.** `kiro-cli chat --no-interactive --trust-tools= --model M
   --effort E`, prompt on stdin, answer alone on stdout. A tool call is refused.
 - **Not proven.** GitHub Copilot had no usage left, so no turn of Copilot ran:
-  its model names passed its check, their efforts are not tried. No turn of Pi
-  ran with a model of OpenRouter or of this machine.
+  its model names passed its check, their efforts are not tried. Pi answered in
+  one short turn with each OpenRouter pair of the runner (2026-12-28), and it
+  finished one plan step with a model of this machine. No plan step ran in Pi
+  with a model of OpenRouter.
 
 ## Options
 
@@ -62,7 +82,8 @@ this item carries its findings to OVCAQ.
    their own, so each adds a route when Claude, Codex and GitHub Copilot are at a
    limit, and Kiro is logged in today).
    - Good: each driver gets its own characterization and fixtures, as Codex did.
-   - Bad: three PRDs, and Pi adds no route before its OpenRouter login.
+   - Bad: three PRDs, and the Pi driver needs the two rules of "The order of the
+     routes" above, which no other driver has.
    - Ugly: three programs that change their text and flags without notice.
 2. One Copilot driver for two uses: this one and the Gemini driver of PRD 00069,
    which also runs the `copilot` binary.
