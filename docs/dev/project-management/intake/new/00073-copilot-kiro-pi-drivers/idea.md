@@ -66,6 +66,17 @@ this item carries its findings to OVCAQ.
   goes to `light`; Pi with OpenRouter is the last agent at a limit, also for a
   session that ran in Pi. Tried live: a typo step ran in Pi with
   Qwen4-35B-A3B on this machine in 42 seconds.
+- **No default agent.** The person, 2026-12-28: "I'm noticing Claude being
+  selected in all the cases. You seem biased". In the plan runner 9 of 9
+  sessions went to Claude, because the prompt of its judge said "claude by
+  default". Since that day the code decides, not a model: a step that names no
+  agent goes to the next agent of a list in the settings (`turns`: claude and
+  codex, the two agents that finished steps of a run), the state keeps the
+  last one, and a locked agent loses its turn. Kiro stopped at its trust
+  prompt in a new folder in the trial, as Codex and Claude do: a driver must
+  expect that prompt for each agent. The judge names an agent only when the
+  step needs that one. A routing rule of OVCAQ must not name a default agent
+  either.
 - **Effort of Kiro.** Its Claude models take `low`, `high` and `xhigh`. They
   refuse `medium` with a warning, and the call goes on.
 - **Kiro with no tool.** `kiro-cli chat --no-interactive --trust-tools= --model M
