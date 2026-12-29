@@ -288,13 +288,14 @@ def test_malformed_and_non_json_frames_keep_native_delegation(
     assert unicode_normalized(normalized_path) == observations
 
 
-def test_deep_json_recursion_preserves_native_gap_and_durable_evidence(
+@pytest.mark.parametrize("depth", [48, 100_000])
+def test_deep_json_preserves_native_gap_and_durable_evidence(
     unicode_tail: Any,
+    depth: int,
 ) -> None:
     driver, decoder, raw_path, normalized_path, durable = unicode_tail
     driver.decode(json.dumps({"type": "thread.started", "thread_id": "healthy-parent"}))
     driver.decode(json.dumps(native_unicode_record("completion")))
-    depth = 100_000
     frame = (
         b'{"type":"thread.started","thread_id":"poisoned-parent","ignored":'
         + b"[" * depth
@@ -302,8 +303,6 @@ def test_deep_json_recursion_preserves_native_gap_and_durable_evidence(
         + b"]" * depth
         + b"}"
     )
-    with pytest.raises(RecursionError):
-        json.loads(frame)
     expected = native_unicode_driver().decode(frame.decode())
     assert len(expected) == 1
     assert expected[0].type is ObservationType.RAW_UNKNOWN

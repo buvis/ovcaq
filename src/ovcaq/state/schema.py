@@ -345,7 +345,9 @@ class DuplicateJSONKeyError(ValueError):
 
 
 _MAX_VALUE_REPR = 200
-_TIMESTAMP_PATTERN = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?Z$")
+_TIMESTAMP_PATTERN = re.compile(
+    r"^\d{4}-\d{2}-\d{2}T(?:[01][0-9]|2[0-3]):\d{2}:\d{2}(?:\.\d{1,6})?Z$"
+)
 _EXTENSION_KEY_PATTERN = re.compile(r"^[a-z0-9][a-z0-9-]*/[a-z0-9][a-z0-9_.-]*$")
 
 
@@ -373,7 +375,7 @@ def _limit(path: str, detail: str) -> Never:
     raise ResourceLimitError(f"{_safe_error_text(path)}: {detail}")
 
 
-def _check_json_decode_depth(text: str, *, source: str) -> None:
+def check_json_decode_depth(text: str, *, source: str) -> None:
     depth = 0
     in_string = False
     escaped = False
@@ -442,7 +444,7 @@ def _reject_nonstandard_json_constant(literal: str) -> Never:
 
 def decode_json(text: str, *, source: str) -> JSONValue:
     """Decode bounded JSON without collapsing duplicate object keys."""
-    _check_json_decode_depth(text, source=source)
+    check_json_decode_depth(text, source=source)
 
     def parse_integer(literal: str) -> int:
         return _decode_json_integer(literal, source=source)

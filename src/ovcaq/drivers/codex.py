@@ -33,6 +33,7 @@ from ovcaq.events.model import (
     sanitize_text,
 )
 from ovcaq.events.reducer import reduce_session
+from ovcaq.state.schema import check_json_decode_depth
 
 logger = logging.getLogger(__name__)
 
@@ -231,6 +232,7 @@ class CodexDriver:
             "preview": sanitize_text(raw_line)[:512],
         }
         try:
+            check_json_decode_depth(raw_line, source="native agent record")
             record = json.loads(raw_line)
         except (ValueError, RecursionError):
             record = None

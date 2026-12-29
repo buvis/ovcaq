@@ -78,9 +78,7 @@ class LiveDriver:
             "    time.sleep(0.01)\n"
             "assert release.exists(), 'observer never released the session'\n"
         )
-        return LaunchSpec(
-            (sys.executable, "-c", code), dict(os.environ), request.root, "jsonl"
-        )
+        return LaunchSpec((sys.executable, "-c", code), {}, request.root, "jsonl")
 
     def decode(self, raw_line: str) -> Iterable[Observation]:
         request = self.requests[-1]

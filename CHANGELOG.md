@@ -54,6 +54,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- **compat**: reject out-of-range timestamp hours and report deeply nested native agent records as unknown on Python 3.15.
 - **drivers**: Claude terminal diagnostics naming an expired OAuth token, an HTTP 401 or 429, a rate limit, or a socket error (`ECONNRESET`, `ETIMEDOUT`, `ECONNREFUSED`, `EAI_AGAIN`, `getaddrinfo`) now classify as `authentication`, `rate_limit` or `connectivity` instead of falling through to `agent`, so an auth expiry halts for operator access and a network fault takes a bounded wait rather than parking a healthy PRD. Numeric codes still need their `http`/`status` context word: a bare `401` or `429` does not classify.
 - **drivers**: Codex native diagnostics naming an OAuth or token expiry now classify as `authentication`, and the socket errors `ECONNRESET`, `ETIMEDOUT`, `ECONNREFUSED`, `ENOTFOUND`, `getaddrinfo` and `EAI_AGAIN` as `connectivity`, instead of returning `unknown`. The word-boundary wrapper is unchanged, so a marker glued inside a longer identifier (`econnreset_handler`) and a generic `Authentication failed` both still return `unknown`.
 - **runtime**: a failed start no longer crashes when cleaning up its own ownership records: the fleet-entry removal is best-effort against a rejected run id as well as an I/O error, so the batch still returns to idle and the run still exits 1.

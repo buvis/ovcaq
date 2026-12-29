@@ -6,11 +6,13 @@ import errno
 import os
 import random
 import re
+import select
 import signal
 import subprocess
 import sys
 import time
 from collections.abc import Callable
+from contextlib import closing
 from dataclasses import replace
 from pathlib import Path
 
@@ -404,9 +406,18 @@ def test_zombie_process_has_no_identity() -> None:
         assert process_matches(replace(live, started=live.started[:-1])) is False
         assert process_matches(replace(live, pid=parent.pid)) is False
 
-        child.stdin.close()
-        # Wait for exit without reaping, so the child is observed as a zombie.
-        os.waitid(os.P_PID, child.pid, os.WEXITED | os.WNOWAIT)
+        # Observe exit without reaping the child, including on macOS Python 3.12.
+        with closing(select.kqueue()) as queue:
+            event = select.kevent(
+                child.pid,
+                filter=select.KQ_FILTER_PROC,
+                flags=select.KQ_EV_ADD,
+                fflags=select.KQ_NOTE_EXIT,
+            )
+            queue.control([event], 0, 0)
+            child.stdin.close()
+            exited = queue.control(None, 1, 5)
+        assert len(exited) == 1 and exited[0].ident == child.pid
         assert process_identity(child.pid) is None
         assert process_matches(live) is False
         assert process_matches(parent) is True

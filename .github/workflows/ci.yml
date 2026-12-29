@@ -17,10 +17,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v7
-      - uses: actions/setup-python@v6
-        with:
-          python-version: ${{ matrix.python-version }}
-      - run: uv sync --all-groups --python ${{ matrix.python-version }}
+      - run: uv sync --all-groups --locked --managed-python --python ${{ matrix.python-version }}
       - run: uv run --no-sync pytest
       - run: uv run --no-sync ruff check .
       - run: uv run --no-sync ruff format --check .

@@ -180,9 +180,7 @@ class Driver:
             "print('selected agent finished', flush=True)\n"
             f"if {self.telemetry!r}: print('lane-finished', flush=True)\n"
         )
-        return LaunchSpec(
-            (sys.executable, "-c", code), dict(os.environ), request.root, "jsonl"
-        )
+        return LaunchSpec((sys.executable, "-c", code), {}, request.root, "jsonl")
 
     def decode(self, raw_line: str) -> tuple[Observation, ...]:
         line = raw_line.strip()

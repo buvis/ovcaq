@@ -33,6 +33,7 @@ from ovcaq.events import (
     sanitize_text,
 )
 from ovcaq.events.model import JSONValue
+from ovcaq.state.schema import check_json_decode_depth
 
 
 class ClaudeDriver:
@@ -140,6 +141,7 @@ class ClaudeDriver:
         timestamp = now
         observations: list[Observation] = []
         try:
+            check_json_decode_depth(raw_line, source="native agent record")
             record = json.loads(raw_line)
         except (ValueError, RecursionError):
             record = None

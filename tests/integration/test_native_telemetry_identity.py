@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import json
-import os
 import sys
 import threading
 import time
@@ -184,7 +183,7 @@ class LiveClaudeDriver(ClaudeDriver):
         release = request.session_dir / "release"
         return LaunchSpec(
             (sys.executable, "-c", child_code(payload, release)),
-            dict(os.environ),
+            {},
             request.root,
             "jsonl",
         )
@@ -275,6 +274,7 @@ def live_settings(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> tuple[StateStore, SupervisorSettings]:
     monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "config"))
+    monkeypatch.setenv("OVCAQ_TEST_EMPTY_ENV", "")
     root = tmp_path / "repo"
     root.mkdir()
     (root / "ovcaq.toml").write_text(

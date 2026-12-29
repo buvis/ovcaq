@@ -73,6 +73,7 @@ def _invoke(
         timeout=20,
         check=False,
     )
+    assert process.stdout, process.stderr
     value: dict[str, Any] = json.loads(process.stdout)
     assert process.returncode == value["exit"], (process.stdout, process.stderr)
     assert_installed(value["origins"], installed, "ovcaq.workflow.records")
